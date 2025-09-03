@@ -1,10 +1,14 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
+import { useCart } from "../context/CartContext";
+import { useWishlist } from "../context/WishlistContext";
 import { useNavigate } from "react-router-dom";
 import { apiFetch } from "../lib/api";
 
 export default function Profile() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, logout } = useAuth();
+  const { clearCart } = useCart();
+  const { clearWishlist } = useWishlist();
   const [profile, setProfile] = useState({
     username: "",
     first_name: "",
@@ -61,7 +65,11 @@ export default function Profile() {
   };
 
   const handleDeleteAccount = async () => {
-    if (!window.confirm("Are you sure you want to delete your account?")) {
+    if (
+      !window.confirm(
+        "Are you sure you want to delete your account? This action cannot be undone."
+      )
+    ) {
       return;
     }
     try {
@@ -69,8 +77,15 @@ export default function Profile() {
         method: "DELETE",
       });
       if (!res.ok) throw new Error("Fehler beim Löschen des Accounts");
+
+      // Clear all user data
+      clearCart(); // Clear cart
+      clearWishlist(); // Clear wishlist
+
+      // Logout user (this will also clear localStorage and redirect to home)
+      logout();
+
       alert("✅ Account deleted successfully");
-      navigate("/");
     } catch (error) {
       alert("❌ Error deleting account: " + error.message);
     }
