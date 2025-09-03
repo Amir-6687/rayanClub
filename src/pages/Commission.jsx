@@ -47,32 +47,70 @@ export default function Commission() {
         </p>
       </div>
 
-      {/* Partner Filter */}
+      {/* Partner Tabs */}
       <div className="mb-8">
-        <div className="flex flex-wrap gap-2 justify-center">
-          <button
-            onClick={() => setSelectedPartner("all")}
-            className={`px-4 py-2 rounded-full ${
-              selectedPartner === "all"
-                ? "bg-pink-500 text-white"
-                : "bg-gray-200 text-gray-700 hover:bg-gray-300"
-            }`}
-          >
-            Alle Partner
-          </button>
-          {uniquePartners.map((partner) => (
+        <div className="border-b border-gray-200">
+          <nav className="-mb-px flex space-x-8 justify-center overflow-x-auto">
+            {/* All Partners Tab */}
             <button
-              key={partner}
-              onClick={() => setSelectedPartner(partner)}
-              className={`px-4 py-2 rounded-full ${
-                selectedPartner === partner
-                  ? "bg-pink-500 text-white"
-                  : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+              onClick={() => setSelectedPartner("all")}
+              className={`whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200 ${
+                selectedPartner === "all"
+                  ? "border-pink-500 text-pink-600"
+                  : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
               }`}
             >
-              {partner}
+              <div className="flex items-center gap-2">
+                <span className="text-lg">🏪</span>
+                Alle Partner ({products.length})
+              </div>
             </button>
-          ))}
+
+            {/* Individual Partner Tabs */}
+            {uniquePartners.map((partner) => {
+              const partnerProducts = products.filter(
+                (p) => p.partnerName === partner
+              );
+              const partnerLogo = partnerProducts[0]?.partnerLogo;
+
+              return (
+                <button
+                  key={partner}
+                  onClick={() => setSelectedPartner(partner)}
+                  className={`whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200 ${
+                    selectedPartner === partner
+                      ? "border-pink-500 text-pink-600"
+                      : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    {partnerLogo ? (
+                      <img
+                        src={BASE_URL + partnerLogo}
+                        alt={partner}
+                        className="w-5 h-5 rounded-full object-cover"
+                      />
+                    ) : (
+                      <span className="text-lg">🏢</span>
+                    )}
+                    <span>{partner}</span>
+                    <span className="bg-gray-100 text-gray-600 px-2 py-1 rounded-full text-xs">
+                      {partnerProducts.length}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* Tab Content Indicator */}
+        <div className="mt-4 text-center">
+          <p className="text-sm text-gray-600">
+            {selectedPartner === "all"
+              ? `Zeige alle ${products.length} Produkte von ${uniquePartners.length} Partnern`
+              : `Zeige ${filteredProducts.length} Produkte von ${selectedPartner}`}
+          </p>
         </div>
       </div>
 
@@ -81,11 +119,11 @@ export default function Commission() {
         {filteredProducts.map((product) => (
           <div
             key={product._id}
-            className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow cursor-pointer"
+            className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow cursor-pointer group"
             onClick={() => navigate(`/commission/${product._id}`)}
           >
             {/* Product Image */}
-            <div className="aspect-square overflow-hidden">
+            <div className="aspect-square overflow-hidden relative">
               <img
                 src={
                   product.images && product.images.length > 0
@@ -93,42 +131,42 @@ export default function Commission() {
                     : "/placeholder-image.jpg"
                 }
                 alt={product.name}
-                className="w-full h-full object-cover hover:scale-105 transition-transform"
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
               />
-            </div>
 
-            {/* Product Info */}
-            <div className="p-4">
-              {/* Partner Info */}
-              <div className="flex items-center gap-2 mb-2">
+              {/* Partner Badge */}
+              <div className="absolute top-2 left-2 bg-white/90 backdrop-blur-sm rounded-full px-2 py-1 flex items-center gap-1">
                 {product.partnerLogo && (
                   <img
                     src={BASE_URL + product.partnerLogo}
                     alt={product.partnerName}
-                    className="w-6 h-6 rounded-full"
+                    className="w-4 h-4 rounded-full"
                   />
                 )}
-                <span className="text-sm text-pink-600 font-medium">
+                <span className="text-xs font-medium text-gray-700">
                   {product.partnerName}
                 </span>
               </div>
+            </div>
 
+            {/* Product Info */}
+            <div className="p-4">
               {/* Product Name */}
               <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2">
                 {product.name}
               </h3>
 
               {/* Price */}
-              <div className="text-lg font-bold text-pink-600">
+              <div className="text-lg font-bold text-pink-600 mb-2">
                 {product.isDiscounted && product.originalPrice ? (
-                  <div className="flex flex-col items-center gap-1">
+                  <div className="flex flex-col gap-1">
                     <span className="line-through text-red-500 text-sm">
                       €{product.originalPrice.toLocaleString()}
                     </span>
                     <span className="text-pink-600">
                       €{product.price.toLocaleString()}
                     </span>
-                    <span className="bg-red-500 text-white px-2 py-1 rounded text-xs font-medium">
+                    <span className="bg-red-500 text-white px-2 py-1 rounded text-xs font-medium w-fit">
                       {product.discountLabel || "Last Chance"}
                     </span>
                   </div>
@@ -138,8 +176,13 @@ export default function Commission() {
               </div>
 
               {/* Commission Rate */}
-              <div className="text-sm text-gray-500 mt-1">
-                Kommission: {product.commissionRate}%
+              <div className="flex items-center justify-between">
+                <div className="text-sm text-gray-500">
+                  Kommission: {product.commissionRate}%
+                </div>
+                <div className="text-xs text-gray-400">
+                  {product.category && `• ${product.category}`}
+                </div>
               </div>
             </div>
           </div>
@@ -147,8 +190,16 @@ export default function Commission() {
       </div>
 
       {filteredProducts.length === 0 && (
-        <div className="text-center py-8 text-gray-500">
-          Keine Produkte für diesen Partner gefunden.
+        <div className="text-center py-12">
+          <div className="text-gray-400 text-6xl mb-4">🛍️</div>
+          <h3 className="text-lg font-medium text-gray-900 mb-2">
+            Keine Produkte gefunden
+          </h3>
+          <p className="text-gray-500">
+            {selectedPartner === "all"
+              ? "Es sind derzeit keine Kommissionsprodukte verfügbar."
+              : `Keine Produkte für ${selectedPartner} gefunden.`}
+          </p>
         </div>
       )}
     </div>
