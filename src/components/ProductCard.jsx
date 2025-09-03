@@ -252,7 +252,7 @@ const QuickViewModal = ({ product, open, onClose }) => {
   );
 };
 
-const ProductCard = ({ product }) => {
+const ProductCard = ({ product, linkPath = null }) => {
   const { addToCart } = useCart();
   const { wishlist, toggleWishlist } = useWishlist();
   const [hovered, setHovered] = useState(false);
@@ -264,6 +264,17 @@ const ProductCard = ({ product }) => {
   const [showActions, setShowActions] = useState(false);
 
   const isMobile = () => window.matchMedia("(max-width: 768px)").matches;
+
+  // Determine the correct link path
+  const getLinkPath = () => {
+    if (linkPath) return linkPath;
+    // Check if it's a commission product
+    if (product.commissionRate !== undefined) {
+      return `/commission/${product._id}`;
+    }
+    // Default to products
+    return `/products/${product._id}`;
+  };
 
   const handleCardClick = (e) => {
     if (isMobile()) {
@@ -314,11 +325,7 @@ const ProductCard = ({ product }) => {
       )}
 
       {/* Image with hover effect */}
-      <Link
-        to={`/products/${product._id}`}
-        className="block"
-        onClick={handleCardClick}
-      >
+      <Link to={getLinkPath()} className="block" onClick={handleCardClick}>
         <div className="relative w-full aspect-[4/5] overflow-hidden">
           <img
             src={BASE_URL + (hovered ? secondImg : mainImg)}
